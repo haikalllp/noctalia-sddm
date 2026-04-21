@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-THEME_NAME="caelestia"
+THEME_NAME="noctalia"
 THEME_DIR="/usr/share/sddm/themes/${THEME_NAME}"
 
 failures=0
@@ -20,7 +20,7 @@ fail() {
     failures=$((failures + 1))
 }
 
-echo "=== Caelestia SDDM Theme Check ==="
+echo "=== Noctalia SDDM Theme Check ==="
 
 echo
 echo "--- Theme directory ---"
@@ -33,7 +33,7 @@ fi
 if [ -x "$THEME_DIR/scripts/sync.sh" ]; then
     ok "sync.sh is executable"
 else
-    warn "sync.sh is not executable (needed by caelestia-sync service)"
+    warn "sync.sh is not executable"
 fi
 
 echo
@@ -48,19 +48,19 @@ config_candidates=(
 for pattern in "${config_candidates[@]}"; do
     for cfg in $pattern; do
         [ -f "$cfg" ] || continue
-        if grep -Eq '^Current=caelestia$' "$cfg"; then
+        if grep -Eq "^Current=${THEME_NAME}$" "$cfg"; then
             current_matches+=("$cfg")
         fi
     done
 done
 
 if [ "${#current_matches[@]}" -gt 0 ]; then
-    ok "Current=caelestia found in:"
+    ok "Current=${THEME_NAME} found in:"
     for cfg in "${current_matches[@]}"; do
         printf '  - %s\n' "$cfg"
     done
 else
-    fail "No SDDM config sets Current=caelestia"
+    fail "No SDDM config sets Current=${THEME_NAME}"
 fi
 
 echo
@@ -94,7 +94,7 @@ echo
 echo "--- Dependencies from install.sh ---"
 if command -v pacman >/dev/null 2>&1; then
     dep_fail=0
-    for pkg in sddm qt6-declarative qt6-5compat qt6-svg qt6-virtualkeyboard ffmpeg; do
+    for pkg in sddm qt6-declarative qt6-5compat qt6-svg qt6-virtualkeyboard ffmpeg jq; do
         if pacman -Q "$pkg" >/dev/null 2>&1; then
             ok "Package installed: $pkg"
         else
@@ -107,6 +107,27 @@ if command -v pacman >/dev/null 2>&1; then
     fi
 else
     warn "pacman not found, skipping package checks"
+fi
+
+echo
+echo "--- Noctalia wallpaper sync ---"
+CACHE_DIR="$HOME/.cache/noctalia"
+WALLPAPERS_JSON="$CACHE_DIR/wallpapers.json"
+
+if [ -f "$WALLPAPERS_JSON" ]; then
+    ok "wallpapers.json found at $WALLPAPERS_JSON"
+    if command -v jq >/dev/null 2>&1; then
+        dark_path=$(jq -r '.wallpapers | to_entries[0].value.dark // empty' "$WALLPAPERS_JSON" 2>/dev/null)
+        if [ -n "$dark_path" ] && [ -f "$dark_path" ]; then
+            ok "Dark wallpaper resolves: $dark_path"
+        else
+            warn "Dark wallpaper path missing or file not found in wallpapers.json"
+        fi
+    else
+        warn "jq not installed, cannot validate wallpapers.json"
+    fi
+else
+    warn "wallpapers.json not found at $WALLPAPERS_JSON"
 fi
 
 echo

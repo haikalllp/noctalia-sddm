@@ -12,11 +12,11 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 THEMES_DIR="$PROJECT_ROOT/themes"
 
-THEME_NAME="caelestia"
+THEME_NAME="noctalia"
 INSTALL_DIR="/usr/share/sddm/themes/$THEME_NAME"
 
 # --- Sudo check ---
-echo "Caelestia SDDM Theme Installer"
+echo "noctalia SDDM Theme Installer"
 echo "This script requires sudo privileges to install the theme."
 echo ""
 if ! sudo -v; then
@@ -51,6 +51,7 @@ DEPENDENCIES=(
     "qt6-svg"
     "qt6-virtualkeyboard"
     "ffmpeg"
+    "jq"
 )
 
 echo "Checking dependencies..."
@@ -106,7 +107,7 @@ SELECTED_THEME="${THEMES[$((selection-1))]}"
 THEME_SOURCE="$THEMES_DIR/$SELECTED_THEME"
 
 echo ""
-echo "Installing Caelestia SDDM Theme ($SELECTED_THEME)..."
+echo "Installing noctalia SDDM Theme ($SELECTED_THEME)..."
 
 # 1. Create theme directory and copy selected theme files
 sudo mkdir -p "$INSTALL_DIR"
@@ -122,12 +123,45 @@ echo "✓ Copied theme '$SELECTED_THEME' to $INSTALL_DIR"
 
 # 2. Create template configuration in user's home directory
 echo "Creating color template configuration..."
-mkdir -p "$HOME/.config/caelestia/templates"
+mkdir -p "$HOME/.config/noctalia/templates"
 if [ -f "$THEME_SOURCE/theme.conf.template" ]; then
-    cp "$THEME_SOURCE/theme.conf.template" "$HOME/.config/caelestia/templates/sddm-theme.conf"
-    echo "✓ Template created at ~/.config/caelestia/templates/sddm-theme.conf"
+    cp "$THEME_SOURCE/theme.conf.template" "$HOME/.config/noctalia/templates/sddm-theme.conf"
+    echo "✓ Template created at ~/.config/noctalia/templates/sddm-theme.conf"
 else
     echo "No theme.conf.template found, skipping template creation"
+fi
+
+# 2b. Register template in Noctalia's user-templates.toml
+TEMPLATES_TOML="$HOME/.config/noctalia/user-templates.toml"
+echo "Registering SDDM template in Noctalia..."
+if [ -f "$TEMPLATES_TOML" ]; then
+    if grep -q '\[templates\.sddm\]' "$TEMPLATES_TOML"; then
+        echo "✓ [templates.sddm] already registered in user-templates.toml"
+    else
+        echo "" >> "$TEMPLATES_TOML"
+        cat >> "$TEMPLATES_TOML" <<'TOML'
+[templates.sddm]
+input_path="~/.config/noctalia/templates/sddm-theme.conf"
+output_path="~/.cache/noctalia/sddm-theme.conf"
+post_hook="sudo /usr/share/sddm/themes/noctalia/scripts/sync.sh"
+TOML
+        echo "✓ Added [templates.sddm] to user-templates.toml"
+    fi
+else
+    mkdir -p "$(dirname "$TEMPLATES_TOML")"
+    cat > "$TEMPLATES_TOML" <<'TOML'
+[config]
+
+[templates]
+
+TOML
+    cat >> "$TEMPLATES_TOML" <<'TOML'
+[templates.sddm]
+input_path="~/.config/noctalia/templates/sddm-theme.conf"
+output_path="~/.cache/noctalia/sddm-theme.conf"
+post_hook="sudo /usr/share/sddm/themes/noctalia/scripts/sync.sh"
+TOML
+    echo "✓ Created user-templates.toml with [templates.sddm]"
 fi
 
 # 3. Fix permissions so sync.sh have proper root access
@@ -142,14 +176,14 @@ sudo chmod +x "$INSTALL_DIR/scripts/sync.sh"
 
 #4. Set the Current theme via drop-in only
 sudo mkdir -p /etc/sddm.conf.d
-cat <<'DROPIN' | sudo tee /etc/sddm.conf.d/caelestia.conf > /dev/null
+cat <<'DROPIN' | sudo tee /etc/sddm.conf.d/noctalia.conf > /dev/null
 [General]
 GreeterEnvironment=QML_XHR_ALLOW_FILE_READ=1
 
 [Theme]
-Current=caelestia
+Current=noctalia
 DROPIN
-echo "✓ Created /etc/sddm.conf.d/caelestia.conf"
+echo "✓ Created /etc/sddm.conf.d/noctalia.conf"
 
 # 5. Run sync script
 echo "Running initial sync..."
@@ -160,11 +194,11 @@ echo ""
 echo "✅ Installation Complete!"
 echo "Set: Current=$THEME_NAME"
 cat <<"EOF"
-     ______           __          __  _
-    / ____/___ ____  / /__  _____/ /_(_)___ _
-   / /   / __ `/ _ \/ / _ \/ ___/ __/ / __ `/
-  / /___/ /_/ /  __/ /  __(__  ) /_/ / /_/ /
-  \____/\__,_/\___/_/\___/____/\__/_/\__,_/
+    _   __           __        ___      
+   / | / /___  _____/ /_____ _/ (_)___ _
+  /  |/ / __ \/ ___/ __/ __ `/ / / __ `/
+ / /|  / /_/ / /__/ /_/ /_/ / / / /_/ / 
+/_/ |_/\____/\___/\__/\__,_/_/_/\__,_/  
 EOF
 
 echo "------------------------------------------------"

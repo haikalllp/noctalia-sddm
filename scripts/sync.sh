@@ -9,29 +9,8 @@ else
     exit 1
 fi
 REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6)
-CAEL_STATE="$REAL_HOME/.local/state/caelestia"
-THEME_DIR="/usr/share/sddm/themes/caelestia"
-
-# 1. Generate FRESH colors from the current Caelestia scheme settings FIRST
-if [ "${1:-}" = "--posthook" ]; then
-    : # Skip color generation when run as posthook (--posthook)
-    echo "✓ Running as posthook, skipping color generation"
-elif command -v caelestia &>/dev/null; then
-    # IMPORTANT: must use sudo -u here
-    mapfile -t SCHEME < <(sudo -u "$REAL_USER" caelestia scheme get --name --mode --variant 2>/dev/null)
-    NAME="${SCHEME[0]}"
-    MODE="${SCHEME[1]}"
-    VARIANT="${SCHEME[2]}"
-    if [ -n "$NAME" ] && [ -n "$MODE" ] && [ -n "$VARIANT" ]; then
-        # and here
-        sudo -u "$REAL_USER" caelestia scheme set --name "$NAME" --mode "$MODE" --variant "$VARIANT" 2>/dev/null
-        echo "✓ Generated colors for scheme: $NAME/$MODE/$VARIANT"
-    else
-        echo "Could not read Caelestia scheme, skipping color generation"
-    fi
-else
-    echo "Caelestia CLI not found, skipping color generation"
-fi
+NOCTALIA_CACHE="$REAL_HOME/.cache/noctalia"
+THEME_DIR="/usr/share/sddm/themes/noctalia"
 
 # 2. Sync avatar files into theme assets so sddm can safely access them without permission issues.
 if [ -f "$REAL_HOME/.face.icon" ]; then
@@ -51,23 +30,31 @@ else
 fi
 
 # 3. Sync Colors
-if [ -f "$CAEL_STATE/theme/sddm-theme.conf" ]; then
-    cp -f "$CAEL_STATE/theme/sddm-theme.conf" "$THEME_DIR/theme.conf"
+if [ -f "$NOCTALIA_CACHE/sddm-theme.conf" ]; then
+    cp -f "$NOCTALIA_CACHE/sddm-theme.conf" "$THEME_DIR/theme.conf"
     chmod 644 "$THEME_DIR/theme.conf"
 fi
 
 # 4. Sync Wallpaper LAST
-if [[ -f "$CAEL_STATE/wallpaper/current" ]]; then
-    # Detect extension and handle symlinks
-    FILENAME=$(basename "$(readlink -f "$CAEL_STATE/wallpaper/current")")
-    EXT="${FILENAME##*.}"
-    TARGET="background.$EXT"
+WALLPAPERS_JSON="$NOCTALIA_CACHE/wallpapers.json"
+if [[ -f "$WALLPAPERS_JSON" ]] && command -v jq &>/dev/null; then
+    WALLPAPER_PATH=$(jq -r '.wallpapers | to_entries[0].value.dark // empty' "$WALLPAPERS_JSON" 2>/dev/null)
 
-    # Clean out old backgrounds to prevent collisions
-    rm -f "$THEME_DIR/assets/background."*
+    if [[ -n "$WALLPAPER_PATH" && -f "$WALLPAPER_PATH" ]]; then
+        FILENAME=$(basename "$WALLPAPER_PATH")
+        EXT="${FILENAME##*.}"
+        TARGET="background.$EXT"
 
-    # Copy and set permissions
-    cp -f "$CAEL_STATE/wallpaper/current" "$THEME_DIR/assets/$TARGET"
-    chmod 644 "$THEME_DIR/assets/$TARGET"
-    echo "✓ Synced $TARGET"
+        rm -f "$THEME_DIR/assets/background."*
+
+        cp -f "$WALLPAPER_PATH" "$THEME_DIR/assets/$TARGET"
+        chmod 644 "$THEME_DIR/assets/$TARGET"
+        echo "✓ Synced $TARGET"
+    else
+        echo "⚠ No wallpaper found in $WALLPAPERS_JSON"
+    fi
+elif [[ ! -f "$WALLPAPERS_JSON" ]]; then
+    echo "⚠ $WALLPAPERS_JSON not found, skipping wallpaper sync"
+else
+    echo "⚠ jq not installed, skipping wallpaper sync"
 fi
