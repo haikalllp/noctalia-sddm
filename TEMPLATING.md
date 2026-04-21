@@ -14,7 +14,7 @@ For this theme, the template file is:
 
 ## 2) Template format
 
-The template uses Matugen placeholders, for example:
+The template uses Matugen syntax, for example:
 
 ```ini
 mPrimary=#{{ colors.primary.default.hex }}

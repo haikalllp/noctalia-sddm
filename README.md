@@ -2,7 +2,7 @@
 
 # Noctalia SDDM Theme
 
-![Issues](https://img.shields.io/github/issues/ItsABigIgloo/caelestia-sddm?style=for-the-badge)
+![Last Updated](https://img.shields.io/github/last-commit/haikalllp/noctalia-sddm?style=for-the-badge&label=last%20updated)
 [![Noctalia Shell](https://img.shields.io/badge/Noctalia-Shell-111827?style=for-the-badge)](https://github.com/anomalyco/noctalia-shell)
 
 </div>
