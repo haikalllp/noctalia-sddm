@@ -38,7 +38,7 @@ fi
 # 4. Sync Wallpaper LAST
 WALLPAPERS_JSON="$NOCTALIA_CACHE/wallpapers.json"
 if [[ -f "$WALLPAPERS_JSON" ]] && command -v jq &>/dev/null; then
-    WALLPAPER_PATH=$(jq -r '.wallpapers | to_entries[0].value.dark // empty' "$WALLPAPERS_JSON" 2>/dev/null)
+    WALLPAPER_PATH=$(jq -r '.wallpapers | to_entries[0].value.dark // empty' "$WALLPAPERS_JSON" 2>/dev/null) || WALLPAPER_PATH=""
 
     if [[ -n "$WALLPAPER_PATH" && -f "$WALLPAPER_PATH" ]]; then
         FILENAME=$(basename "$WALLPAPER_PATH")
