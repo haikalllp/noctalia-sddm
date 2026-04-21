@@ -19,7 +19,6 @@ Rectangle {
 
         property var avatarCandidates: ["../assets/logo.png"]
         property int avatarCandidateIndex: 0
-        property int roleHomeDir: Qt.UserRole + 3
         property int roleIcon: Qt.UserRole + 4
 
         function toSourceUrl(pathOrUrl) {
@@ -45,18 +44,14 @@ Rectangle {
 
         function rebuildAvatarCandidates() {
             var list = [];
-            appendCandidate(list, "../assets/avatar.face.icon");
-            appendCandidate(list, "../assets/avatar.face");
+            ["jpg", "png", "jpeg", "webp", "gif"].forEach(function(ext) {
+                appendCandidate(list, "../assets/avatar." + ext);
+            });
             if (root.userPicker && root.userModel) {
                 if (root.userPicker.currentIndex >= 0 && root.userPicker.currentIndex < root.userModel.count) {
                     var modelIndex = root.userModel.index(root.userPicker.currentIndex, 0);
                     var icon = root.userModel.data(modelIndex, roleIcon);
-                    var homeDir = root.userModel.data(modelIndex, roleHomeDir);
                     appendCandidate(list, icon);
-                    if (homeDir && homeDir !== "") {
-                        appendCandidate(list, homeDir + "/.face.icon");
-                        appendCandidate(list, homeDir + "/.face");
-                    }
                 }
             }
             appendCandidate(list, "../assets/logo.png");

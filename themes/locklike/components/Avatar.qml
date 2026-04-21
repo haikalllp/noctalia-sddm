@@ -11,7 +11,7 @@ Rectangle {
     Image {
         id: avatarImage
 
-        property var avatarCandidates: ["../assets/avatar.face.icon", "../assets/avatar.face", "../assets/avatar.jpg", "../assets/avatar.png"]
+        property var avatarCandidates: ["../assets/avatar.jpg", "../assets/avatar.png", "../assets/avatar.jpeg", "../assets/avatar.webp", "../assets/avatar.gif"]
         property int avatarCandidateIndex: 0
 
         Timer {

@@ -89,10 +89,12 @@ QML_XHR_ALLOW_FILE_READ=1 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/t
 
 ## Troubleshooting
 
-**Avatar not updating or showing stale image**
+**SDDM theme looks broken or colors are missing**
 
+Make sure Noctalia's color generation has been triggered first, then sync:
 ```bash
-./scripts/fix-avatar.sh
+# Trigger color generation through Noctalia, then:
+sudo /usr/share/sddm/themes/noctalia/scripts/sync.sh
 ```
 
 **Noctalia dots, states and config files being owned by root**
