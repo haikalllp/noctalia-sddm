@@ -1,48 +1,50 @@
-# How Caelestia Templating Works
+# How Noctalia Templating Works
 
-This file explains how Caelestia generates colors for the SDDM theme.
+This file explains how Noctalia generates colors for the SDDM theme via Matugen.
 
 ## 1) Template source
 
-Caelestia reads "User" templates from:
+Noctalia reads user templates from:
 
-- `~/.config/caelestia/templates/`
+- `~/.config/noctalia/templates/`
 
 For this theme, the template file is:
 
-- `~/.config/caelestia/templates/sddm-theme.conf`
+- `~/.config/noctalia/templates/sddm-theme.conf`
 
 ## 2) Template format
 
-The template uses placeholders (Material You style), for example:
+The template uses Matugen placeholders, for example:
 
 ```ini
-mPrimary=#{{ primary.hex }}
-mOnPrimary=#{{ onPrimary.hex }}
+mPrimary=#{{ colors.primary.default.hex }}
+mOnPrimary=#{{ colors.on_primary.default.hex }}
 ```
+
+These follow Matugen's naming convention: `colors.<color_name>.default.hex`.
 
 ## 3) Generated output
 
-Caelestia read the template and renders those placeholders into real color values and writes them to:
+Noctalia (via Matugen) reads the template, renders the placeholders into real color values, and writes them to:
 
-- `~/.local/state/caelestia/theme/sddm-theme.conf`
+- `~/.cache/noctalia/sddm-theme.conf`
 
 Example generated values:
 
 ```ini
-mPrimary=#99ccf9
-mOnPrimary=#003351
+mPrimary=#b0d18b
+mOnPrimary=#1d3702
 ```
 
 ## 4) What the scripts do
 
-- `scripts/install.sh` installs the template to `~/.config/caelestia/templates/sddm-theme.conf`.
-- `scripts/sync.sh` copies generated values from `~/.local/state/caelestia/theme/sddm-theme.conf` to `/usr/share/sddm/themes/caelestia/theme.conf`.
+- `scripts/install.sh` installs the template to `~/.config/noctalia/templates/sddm-theme.conf` and registers it in `~/.config/noctalia/user-templates.toml`.
+- `scripts/sync.sh` copies the generated values from `~/.cache/noctalia/sddm-theme.conf` to `/usr/share/sddm/themes/noctalia/theme.conf`, and syncs the wallpaper from `~/.cache/noctalia/wallpapers.json`.
 
 ## 5) Which file should you edit?
 
 Edit this file for your custom values:
 
-- `~/.config/caelestia/templates/sddm-theme.conf`
+- `~/.config/noctalia/templates/sddm-theme.conf`
 
-Do not edit `/usr/share/sddm/themes/caelestia/theme.conf` directly, because sync will overwrite it.
+Do not edit `/usr/share/sddm/themes/noctalia/theme.conf` directly, because sync will overwrite it.

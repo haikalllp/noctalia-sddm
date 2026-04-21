@@ -1,14 +1,13 @@
 <div align="center">
 
-# Caelestia SDDM Theme
+# Noctalia SDDM Theme
 
 ![Issues](https://img.shields.io/github/issues/ItsABigIgloo/caelestia-sddm?style=for-the-badge)
-[![Caelestia Shell](https://img.shields.io/badge/Caelestia-Shell-111827?style=for-the-badge)](https://github.com/caelestia-dots/shell)
-[![Caelestia](https://img.shields.io/badge/Caelestia-Repository-0f172a?style=for-the-badge)](https://github.com/caelestia-dots/caelestia)
+[![Noctalia Shell](https://img.shields.io/badge/Noctalia-Shell-111827?style=for-the-badge)](https://github.com/anomalyco/noctalia-shell)
 
 </div>
 
-<p align="center">A dynamic, adaptive login interface for <strong>Caelestia Shell</strong>. Built with QML, this theme focuses on wallpaper-driven colors, synchronized visuals, and seamless integration with the Caelestia desktop ecosystem.</p>
+<p align="center">A dynamic, adaptive login interface for <strong>Noctalia Shell</strong>. Built with QML, this theme focuses on wallpaper-driven colors via Matugen, synchronized visuals, and seamless integration with the Noctalia desktop ecosystem.</p>
 
 <table>
   <tr>
@@ -27,8 +26,8 @@ The provided installer handles all dependencies, system configurations, and perm
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/ItsABigIgloo/caelestia-sddm.git
-    cd caelestia-sddm
+    git clone https://github.com/ItsABigIgloo/noctalia-sddm.git
+    cd noctalia-sddm
     ```
 
 2.  **Run the installer:**
@@ -50,7 +49,7 @@ The provided installer handles all dependencies, system configurations, and perm
     ```
 
 > **Note:** Re-running the installer will automatically clean up the previous installation before installing a new theme.
-> To Switch theme simply re-run the install script again and choose your desired theme.
+> To switch themes, simply re-run the install script and choose your desired theme.
 
 ## Sync Setup
 
@@ -59,23 +58,23 @@ The theme syncs your current wallpaper, avatar, and colors to the SDDM login scr
 **Manual Sync:**
 Manually apply changes immediately without rebooting:
 ```bash
-sudo /usr/share/sddm/themes/caelestia/scripts/sync.sh
+sudo /usr/share/sddm/themes/noctalia/scripts/sync.sh
 ```
 
 **Automatic Posthook:**
-For fully automated sync on every wallpaper change, use posthook. See **[POSTHOOK.md](POSTHOOK.md)**.
+For fully automated sync on every wallpaper/color change, see **[POSTHOOK.md](POSTHOOK.md)**.
 
 ## Configuration
 
-To customize the theme config, modify it only through the Caelestia config:
+To customize the theme config, modify it only through the Noctalia/matugen template:
 
-1. Edit `~/.config/caelestia/sddm-theme.conf`
+1. Edit `~/.config/noctalia/templates/sddm-theme.conf`
 2. Apply sync:
    ```bash
-   sudo /usr/share/sddm/themes/caelestia/scripts/sync.sh
+   sudo /usr/share/sddm/themes/noctalia/scripts/sync.sh
    ```
 
-Do not edit `/usr/share/sddm/themes/caelestia/theme.conf` directly, since this will be overwritten by Caelestia templating system.
+Do not edit `/usr/share/sddm/themes/noctalia/theme.conf` directly, since it will be overwritten by the Noctalia templating system.
 
 > **For a deeper explanation of templating and sync flow, see [TEMPLATING.md](TEMPLATING.md).**
 
@@ -83,7 +82,7 @@ Do not edit `/usr/share/sddm/themes/caelestia/theme.conf` directly, since this w
 
 Preview the theme without logging out:
 ```bash
-QML_XHR_ALLOW_FILE_READ=1 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/caelestia
+QML_XHR_ALLOW_FILE_READ=1 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/noctalia
 ```
 
 > **Note:** The `QML_XHR_ALLOW_FILE_READ` environment variable is required for quotes to display in test mode.
@@ -96,7 +95,7 @@ QML_XHR_ALLOW_FILE_READ=1 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/t
 ./scripts/fix-avatar.sh
 ```
 
-**Caelestia dots, states and config files being owned by root**
+**Noctalia dots, states and config files being owned by root**
 
 ```bash
 ./scripts/fix-permissions.sh
@@ -104,15 +103,16 @@ QML_XHR_ALLOW_FILE_READ=1 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/t
 
 ## Requirements
 
-> **Note:** This theme was made for Caelestia Shell, you can still use it on other setups but dynamic colors and wallpapers wont work..
+> **Note:** This theme was made for Noctalia Shell. You can still use it on other setups but dynamic colors and wallpapers won't work.
 
 List of requirements:
-* **SDDM** duh
+* **SDDM**
 * **qt6-declarative**
 * **qt6-5compat**
 * **qt6-multimedia**
 * **qt6-svg**
 * **qt6-virtualkeyboard**
 * **ffmpeg**
+* **jq**
 * **Material Symbols Outlined** (required for power/reboot icons)
 * **Rubik Font** (default text)

@@ -1,36 +1,34 @@
 # Posthook Setup
 
-Use this if you want `sync.sh` to run automatically right after wallpaper changes (DOESNT REQUIRE REBOOT).
+Use this if you want `sync.sh` to run automatically right after wallpaper/color changes (DOESN'T REQUIRE REBOOT).
 
 ## 1) Configure the posthook
 
-Edit `~/.config/caelestia/cli.json` and set:
+The installer automatically registers the SDDM template in `~/.config/noctalia/user-templates.toml`:
 
-```json
-"wallpaper": {
-    "postHook": "sudo /usr/share/sddm/themes/caelestia/scripts/sync.sh --posthook"
-}
+```toml
+[templates.sddm]
+input_path="~/.config/noctalia/templates/sddm-theme.conf"
+output_path="~/.cache/noctalia/sddm-theme.conf"
+post_hook="sudo /usr/share/sddm/themes/noctalia/scripts/sync.sh"
 ```
-If you dont have `cli.json` file setup, get them from (Under "Example Configuration"):
 
-[https://github.com/caelestia-dots/cli](https://github.com/caelestia-dots/cli#configuring)
-
-Simply copy it and paste the content to `~/.config/caelestia/cli.json`.
+No manual configuration is needed — the installer handles this for you.
 
 ## 2) Allow passwordless sudo for this one command
 
-Without this, posthook will fail because it waits for sudo input.
+Without this, the posthook will fail because it waits for sudo input.
 
 Create a sudoers drop-in:
 
 ```bash
-export EDITOR=nano && sudo -E visudo -f /etc/sudoers.d/caelestia-sddm-sync
+export EDITOR=nano && sudo -E visudo -f /etc/sudoers.d/noctalia-sddm-sync
 ```
 
 Add this line (replace `your_username`):
 
 ```sudoers
-your_username ALL=(root) NOPASSWD: /usr/share/sddm/themes/caelestia/scripts/sync.sh
+your_username ALL=(root) NOPASSWD: /usr/share/sddm/themes/noctalia/scripts/sync.sh
 ```
 
 This grants passwordless sudo only for the sync script.
@@ -40,18 +38,12 @@ This grants passwordless sudo only for the sync script.
 Run:
 
 ```bash
-sudo /usr/share/sddm/themes/caelestia/scripts/sync.sh
+sudo /usr/share/sddm/themes/noctalia/scripts/sync.sh
 ```
 
 It should finish without prompting for a password.
 
 ## Notes
 
-- This is for user-triggered posthook execution.
-- The systemd service (`caelestia-sync.service`) runs separately and does not use your interactive sudo session.
-
-## FINAL RESULT:
-
-<video src="https://github.com/user-attachments/assets/e16d6576-2bb8-49d4-9de5-48f44926f04b
-" width="" controls autoplay loop>
-</video>
+- The posthook is triggered by Noctalia's template system whenever colors are regenerated (e.g. wallpaper change).
+- Make sure `jq` is installed — it's required for parsing `wallpapers.json` during sync.
